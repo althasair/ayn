@@ -1051,7 +1051,7 @@ function Phone(root){
 /* =================== الشاشة =================== */
 const ALLA={};let ROLESOF={},att=[],cur=+(ls('ay_i')||0),step=0,phase='idle',tLeft=0,tInt=null,paused=false,EVALS=[];
 const SIDENO=['السؤال مرّ وأنتنّ في جولة متابعة 😄','الصقر ما يغفل… وأنتنّ غفلتن؟ 🦅😏','الجوال في الشنطة؟ 😅 طلّعوه!','نبي نسمع صوتكن… ولو بضغطة 🙈'],ANSFUN=['قرار صقر 🦅… واثقة؟','وصلت! 😏 بنشوف عيون الصقر','تم… الحين ننطر الشاشة 👀','اختيار جريء! 💪','أوكي… المجموعة تعتمد عليج 😄'];
-const QT=60,QT_ROLE=60,QT_SPOT=60,QT_WALL=90;
+const QT=30,QT_ROLE=30,QT_SPOT=30,QT_WALL=90;
 function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${s})`}
 function F(i,html,tag='div',cls=''){return`<${tag} data-i="${i}" class="f ${step>i?'on':''} ${cls}">${html}</${tag}>`}
 function reveal(){document.querySelectorAll('#stage .f').forEach(e=>e.classList.toggle('on',+e.dataset.i<step));const l=document.querySelector('#stage .lead');if(l)l.classList.toggle('z',step>=1)}
