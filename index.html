@@ -966,7 +966,7 @@ const ar=n=>String(n),LET=['أ','ب','ج','د','هـ','و','ز','ح','ط'];
 function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 const first=n=>String(n).split(' ')[0],fill=(t,n)=>t.replace(/\{n\}/g,first(n)),pick=(a,k)=>a[hash(k)%a.length];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-const roleOf=k=>ROLES.find(r=>r.k===k);
+const roleOf=k=>ROLES.find(r=>r.k===k)||{k:k||'',t:'إدارية',i:'👤'};
 /* ترتيب ثابت مخلوط للخيارات حتى لا تكون الإجابة في نفس المكان */
 function order(q,seed){const idx=q.opts.map((_,i)=>i);const h=hash(seed);return idx.sort((a,b)=>((a*7+h)%11)-((b*7+h)%11))}
 
@@ -996,7 +996,7 @@ async function api(p){if(DEMO)return JSON.parse(JSON.stringify(Local.handle(p)))
 function qOf(id){if(QS[id])return QS[id];if(id==='spot')return SPOT;const m=/^(e\d)(all)?$/.exec(id);if(m){const e=EVENTS.find(x=>x.id===m[1]);return m[2]?Object.assign({type:'key'},e.all):{type:'role',ev:e}}return null}
 function scoreOne(id,name,a,roles){const q=qOf(id);if(!q||!a)return 0;
  if(q.type==='key'){const o=q.opts[+a.v];if(o&&q.pick)return o.roles.includes(roles[name])?20:0;return o?(o.p===2||o.ok?20:o.p===1?10:0):0}
- if(q.type==='role'){const rq=q.ev.q[roles[name]];if(!rq)return 0;const o=rq.opts[+a.v];return o&&o.ok?20:0}
+ if(q.type==='role'){const rq=q.ev.q[roles[name]]||q.ev.q.ms||Object.values(q.ev.q)[0];if(!rq)return 0;const o=rq.opts[+a.v];return o&&o.ok?20:0}
  if(q.type==='spot'){const s=String(a.v).split(',').filter(String).map(Number);let c=0,w=0;s.forEach(i=>SPOT.parts[i]&&SPOT.parts[i].bad?c++:w++);return Math.max(0,c*5-w*3)}
  return 0}
 
@@ -1039,7 +1039,7 @@ function Phone(root){
      root.querySelector('#snd').onclick=async()=>{myAns={v:sel.join(',')};await send(id,myAns.v);lastKey='';render(true)};return}
    if(q.type==='wall'){shell(`<div class="phS" style="color:var(--fu)">${esc(q.tag)}</div><div class="phT">${esc(q.text)}</div><textarea class="in" id="wt" rows="4" maxlength="160" placeholder="مثال: البنت التي تتأخر بعد انتظام… سأسألها بلطف وأدوّن وأبلّغ المشرفة">${myAns?esc(myAns.v):''}</textarea><button class="pBtn" id="snd">أرسلي إلى الجدار</button>${myAns?'<div class="sent">✓ ظهر مؤشركِ على الشاشة</div>':''}`);
      root.querySelector('#snd').onclick=async()=>{const v=root.querySelector('#wt').value.trim();if(v.length<8){toast('اكتبي مؤشرًا أوضح');return}myAns={v};await send(id,v);lastKey='';render(true)};return}
-   const qq=q.type==='role'?q.ev.q[role]:q;const sc=q.type==='role'?`<div style="background:var(--nv);color:#fff;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.7;margin-bottom:10px">${q.ev.icon} ${esc(q.ev.scene)}</div><div class="phS" style="color:var(--fu)">${roleOf(role).i} سؤالكِ أنتِ: ${roleOf(role).t}</div>`:`<div class="phS" style="color:var(--fu)">${esc(qq.tag||'')}</div>${qq.key?'<div class="phS" style="color:#2F6B45">🤝 تشاوري مع مجموعتكِ… ثم اختاري</div>':''}`;
+   const qq=q.type==='role'?(q.ev.q[role]||q.ev.q.ms||Object.values(q.ev.q)[0]):q;const sc=q.type==='role'?`<div style="background:var(--nv);color:#fff;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.7;margin-bottom:10px">${q.ev.icon} ${esc(q.ev.scene)}</div><div class="phS" style="color:var(--fu)">${roleOf(role).i} سؤالكِ أنتِ: ${roleOf(role).t}</div>`:`<div class="phS" style="color:var(--fu)">${esc(qq.tag||'')}</div>${qq.key?'<div class="phS" style="color:#2F6B45">🤝 تشاوري مع مجموعتكِ… ثم اختاري</div>':''}`;
    if(!qq){shell('<div class="wait"><div class="e">👀</div><p>تابعي الشاشة</p></div>');return}
    const O=qq.pick?qq.opts.map((_,i)=>i):order(qq,id+role);
    shell(`${sc}${qq.ctx?`<div class="phS" style="color:var(--ink);font-size:15px">${esc(qq.ctx)}</div>`:''}<div class="phT" ${qq.ctx?'style="color:#7A5233"':''}>${esc(qq.text)}</div>${O.map((i,k)=>`<button class="pOp${myAns&&+myAns.v===i?' on':''}" data-i="${i}"><b>${LET[k]}</b>${esc(qq.opts[i].t)}</button>`).join('')}${myAns?`<div class="sent">✓ ${esc(pick(ANSFUN,me+id+myAns.v))}<br><small>يمكنكِ تغيير إجابتكِ ما دام السؤال مفتوحًا</small></div>`:''}`);
@@ -1048,7 +1048,7 @@ function Phone(root){
   if(st.ph==='reveal'){const sc=scoreOne(id,me,myAns,{[me]:role});const my=JSON.parse(ls('ay_my')||'{}');my[id]=sc;ls('ay_my',JSON.stringify(my));
    let e='📊',t='انظري إلى النتيجة على الشاشة',c='';
    if(!myAns&&q.type!=='wall'){e='😴';t=fill(pick(NOANS,me+id),me);c='no'}
-   else if(q.type==='role'){const o=q.ev.q[role].opts[+myAns.v];c=o.ok?'ok':'no';e=o.ok?'🦅':'🔁';t=o.ok?'أحسنتِ! هذا دوركِ بالضبط':'قريبة… لكن الإجراء الصحيح: '+q.ev.q[role].opts.find(x=>x.ok).t}
+   else if(q.type==='role'){const o=(q.ev.q[role]||q.ev.q.ms||Object.values(q.ev.q)[0]).opts[+myAns.v];c=o.ok?'ok':'no';e=o.ok?'🦅':'🔁';t=o.ok?'أحسنتِ! هذا دوركِ بالضبط':'قريبة… لكن الإجراء الصحيح: '+q.ev.q[role].opts.find(x=>x.ok).t}
    else if(q.type==='key'&&q.pick&&q.opts[+myAns.v]){const ok=q.opts[+myAns.v].roles.includes(role);c=ok?'ok':'no';e=ok?'🔗':'🔁';t=ok?`أحسنتِ يا ${first(me)}! هذه حلقتكِ في السلسلة`:'هذه حلقة غيركِ… حلقتكِ أنتِ: '+(q.opts.find(o=>o.roles.includes(role))||{t:''}).t}
    else if(q.type==='key'&&q.opts[+myAns.v]){const o=q.opts[+myAns.v];c=o.p===2||o.ok?'ok':'no';e=c==='ok'?'🦅':'🔁';t=o.r?fill(o.r,me):(c==='ok'?'أحسنتِ!':'الإجابة الأدق على الشاشة')}
    else if(q.type==='spot'){e='🦅';t=`التقطتِ ${ar(String(myAns.v).split(',').filter(i=>SPOT.parts[+i]&&SPOT.parts[+i].bad).length)} من 5 إشارات`}
@@ -1070,7 +1070,7 @@ const QT=45,QT_ROLE=45,QT_SPOT=45,QT_WALL=90;
 function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${s})`}
 function F(i,html,tag='div',cls=''){return`<${tag} data-i="${i}" class="f ${step>i?'on':''} ${cls}">${html}</${tag}>`}
 function reveal(){document.querySelectorAll('#stage .f').forEach(e=>e.classList.toggle('on',+e.dataset.i<step));const l=document.querySelector('#stage .lead');if(l)l.classList.toggle('z',step>=1)}
-function setState(ph,qid){phase=ph;return api({a:'set',i:cur,ph,qid:qid||''}).then(r=>{if(r){att=r.att||att;ROLESOF=r.roles||ROLESOF;if(qid&&r.ans)ALLA[qid]=r.ans}}).catch(()=>{})}
+function setState(ph,qid){phase=ph;return api({a:'set',i:cur,ph,qid:qid||''}).then(r=>{if(r&&r.err==='pin'){const p=prompt('⚠️ الرقم السري غير صحيح… الأسئلة لا تصل للجوالات. اكتبي رقم المدربة السري:');if(p){ls('ay_pin',p);return setState(ph,qid)}return}if(r){att=r.att||att;ROLESOF=r.roles||ROLESOF;if(qid&&r.ans)ALLA[qid]=r.ans}}).catch(()=>{})}
 const refHTML=k=>REFS[k]?`<div class="ref">📚 ${esc(REFS[k])}</div>`:'';
 
 function slideHTML(f){
