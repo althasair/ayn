@@ -1260,7 +1260,7 @@ function Screen(){$('#wrap').classList.remove('hidden');$('#ctl').classList.remo
  if(!DEMO&&!ls('ay_pin')){const p=prompt('رقم المدربة السري');if(p)ls('ay_pin',p)}
  if(DEMO){if(!+ls('ay_i'))ls('ay_local',null);const b=document.createElement('div');b.className='demo';b.textContent='👁️ معاينة: الحاضرات تجريبيات والإجابات تُحاكى تلقائيًا · افتحي الرابط مع #join في نافذة ثانية لتجربة الجوال';document.body.appendChild(b);simJoin()}
  addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){$('#bPause').click();return}if(['ArrowLeft','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(!ambOK&&FLOW[cur].cover){ambOK=true;playAmb('nature')}if(['ArrowRight','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
- $('#stage').onclick=next;$('#bNext').onclick=next;$('#bPrev').onclick=prev;
+ $('#stage').onclick=()=>{if(FLOW[cur].lobby)return;next()};$('#bNext').onclick=next;$('#bPrev').onclick=prev;
  $('#bPause').onclick=e=>{if(e)e.stopPropagation();paused=!paused;$('#bPause').textContent=paused?'▶ المؤقت':'⏸ المؤقت'};
  $('#bSnd').onclick=()=>{soundOn=!soundOn;if(!soundOn)stopAmb();$('#bSnd').textContent=soundOn?'🔊':'🔇'};
  $('#bReset').onclick=async()=>{if(!confirm('تصفير الحضور والإجابات والبدء من الغلاف؟'))return;await api({a:'reset'});Object.keys(ALLA).forEach(k=>delete ALLA[k]);att=[];cur=0;step=0;phase='idle';show();if(DEMO)simJoin()};
