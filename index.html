@@ -474,7 +474,7 @@ body{background:#08170E;overflow:hidden}.hidden{display:none!important}
 const ROLES=[
  {k:'mn',t:'منسقة شؤون الطالبات',i:'🧭'},{k:'ms',t:'المشرفة الإدارية',i:'📋'},{k:'ij',t:'الاختصاصية الاجتماعية',i:'🤝'},
  {k:'nf',t:'الاختصاصية النفسية',i:'🧠'},{k:'mt',t:'ملاحظة طلبة',i:'👀'},{k:'st',t:'موظفة الاستقبال',i:'☎️'},
- {k:'mq',t:'مشرفة المقصف',i:'🥪'},{k:'mk',t:'أمينة المخزن',i:'📦'},{k:'sk',t:'السكرتارية',i:'🗂️'}];
+ {k:'mq',t:'مشرفة المقصف',i:'🥪'},{k:'mk',t:'أمينة المخزن',i:'📦'},{k:'sk',t:'السكرتارية',i:'🗂️'},{k:'tq',t:'فني تقني معلومات',i:'💻'}];
 
 /* الحاضرات */
 const STAFF={
@@ -486,6 +486,7 @@ const STAFF={
  mq:['سارة الكواري'],
  st:['في الدوسري'],
  sk:['نجمة','نائلة'],
+ tq:['رزان فالح','يسرى الخضر'],
  mt:['روعة الإبراهيم','آلاء عبدالرزاق','حفيظة حسن','خداخير محمد','رفعة الدوسري','سوسن الزبير','شاهيناز الطاهر','شريفة حمد','فايزة عبدالله','نورة أبوبكر']
 };
 
@@ -832,6 +833,7 @@ const QS={
   {t:'ألاحظ ما تغيّر في شرائها أو طلباتها… وأبلّغ المشرفة',roles:['mq','mk']},
   {t:'أقترب منها بكلمة دافئة… وأرسل ملاحظاتي للمنسقة',roles:['ms']},
   {t:'أوثّق ما يصلني من طلبات وبلاغات عنها بدقة… وأوصله للمنسقة',roles:['sk']},
+  {t:'أنتبه لما يصلني عنها من الأجهزة والحسابات… وأبلّغ المنسقة',roles:['tq']},
   {t:'أجمع الملاحظات في صورة واحدة… وأرفعها إلى لجنة إدارة السلوك',roles:['mn']},
   {t:'أجلس معها وأسمعها… وأتواصل مع أسرتها',roles:['ij']},
   {t:'أفهم ما خلف التغيّر… وأضع معها خطة دعم',roles:['nf']}]},
@@ -954,7 +956,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbwagL5ckqI5HmFi3dP7G0ikNK
 const JOIN_URL='https://ayn.alshaimaa-school.com/#join';
 const DEMO=!API_URL||/[?&]view/.test(location.search);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ar=n=>String(n),LET=['أ','ب','ج','د','هـ','و','ز','ح'];
+const ar=n=>String(n),LET=['أ','ب','ج','د','هـ','و','ز','ح','ط'];
 function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 const first=n=>String(n).split(' ')[0],fill=(t,n)=>t.replace(/\{n\}/g,first(n)),pick=(a,k)=>a[hash(k)%a.length];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -1191,7 +1193,7 @@ function rqHTML(eid){const e=EVENTS.find(x=>x.id===eid),A=ALLA[eid]||{},rev=phas
  return`<div class="sl"><div class="hd"><span class="tg">${e.icon} ${e.title}</span><h2>📲 سؤالكِ على جوالكِ: ماذا تفعلين أنتِ؟</h2></div><div class="rq"><div><div class="sc">${esc(e.scene)}</div>${phase==='open'?timerHTML(QT_ROLE):''}</div><div class="rg">${tiles}</div></div></div>`}
 
 /* ===== المجموعات والمعرفة ===== */
-const GCAT={ms:'a',mt:'a',ij:'b',nf:'b',st:'c',mq:'c',mk:'c',sk:'c',mn:'e'};
+const GCAT={ms:'a',mt:'a',ij:'b',nf:'b',st:'c',mq:'c',mk:'c',sk:'c',tq:'d',mn:'e'};
 function groupMap(A,R){const G=GROUPS.map(()=>[]),M={};(A||[]).forEach(n=>{const cat=GCAT[R[n]]||'z';let best=0,bs=1e9;G.forEach((g,i)=>{const s=g.filter(m=>(GCAT[R[m]]||'z')===cat).length*100+g.length;if(s<bs){bs=s;best=i}});G[best].push(n);M[n]=best});return{G,M}}
 function gStats(){const{G,M}=groupMap(att,ROLESOF),S=G.map(()=>0),K=[0,1,2,3].map(()=>G.map(()=>null));
  Object.keys(ALLA).forEach(id=>{const q=qOf(id);if(!q||q.type==='hot'||q.type==='wall')return;const A=ALLA[id];G.forEach((mem,gi)=>{if(!mem.length)return;let sum=0,ok=0;mem.forEach(n=>{const s=A[n]?scoreOne(id,n,A[n],ROLESOF):0;sum+=s;if(s>=20)ok++});S[gi]+=sum/mem.length;if((q.type==='role'||q.key)&&ok===mem.length)S[gi]+=10;if(q.key)K[q.key-1][gi]=ok/mem.length})});
