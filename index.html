@@ -463,6 +463,12 @@ body{background:#08170E;overflow:hidden}.hidden{display:none!important}
 #stage .mth .mt1{font-size:92px;color:#fff;text-shadow:0 0 40px rgba(232,194,106,.9),0 6px 24px rgba(0,0,0,.6)}
 #stage .mth .mmsg{font-size:40px;line-height:1.8;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.85)}#stage .mth .mmsg b{color:#F3D48C}
 #stage .mth .mlast{font-size:40px}
+
+#stage .lc{cursor:pointer}#stage .lc:hover{outline:2px solid #C9A04E}
+#mvr{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+#mvr .mvb{background:#163a26;border:2px solid #C9A04E;border-radius:20px;padding:22px;display:flex;flex-wrap:wrap;gap:10px;max-width:640px;justify-content:center}
+#mvr h3{width:100%;text-align:center;color:#F3D48C;margin:0 0 6px;font-size:22px}
+#mvr button{font:inherit;font-size:17px;padding:8px 14px;border-radius:14px;border:0;background:#2E7D32;color:#fff;cursor:pointer}#mvr button.x{background:#7a3b2a}
 </style>
 </head>
 <body>
@@ -1053,7 +1059,7 @@ function Phone(root){
   shell(`<div class="phT">قيّمي الورشة 💚</div>${QE.map((t,i)=>`<div class="phS" style="margin:6px 0 0;color:var(--ink)">${t}</div><div class="stars" data-i="${i}">${['😞','😐','🙂','😊','🤩'].map((f,k)=>`<button data-v="${k+1}">${f}</button>`).join('')}</div>`).join('')}<div class="phS" style="color:var(--ink)">💡 أكثر ما استفدتِه</div><textarea class="in" id="t1" rows="3"></textarea><button class="pBtn" id="snd">أرسلي التقييم</button>`);
   root.querySelectorAll('.stars').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;R[+s.dataset.i]=+b.dataset.v;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
   root.querySelector('#snd').onclick=async()=>{if(R.some(v=>!v)){toast('اختاري وجهًا لكل عبارة');return}try{await api({a:'eval',n:me,r:R.join(','),t1:root.querySelector('#t1').value.trim()});ls('ay_ev','1');evalForm();burst(['💚','✨'],12,root.querySelector('.ph'))}catch(e){toast('تعذّر الإرسال')}}}
- async function poll(){if(!me||!role)return;try{const r=await api({a:'state'});const a=r.ans&&r.ans[me];if(r.st.qid!==Phone._q){Phone._q=r.st.qid;myAns=a||null;sel=[]}else if(a)myAns=a;snap=r;if(r.att&&!r.att.includes(me)){ls('ay_my',null);api({a:'join',n:me,r:role})}render(false)}catch(e){}}
+ async function poll(){if(!me||!role)return;try{const r=await api({a:'state'});const a=r.ans&&r.ans[me];if(r.st.qid!==Phone._q){Phone._q=r.st.qid;myAns=a||null;sel=[]}else if(a)myAns=a;snap=r;if(r.roles&&r.roles[me]&&r.roles[me]!==role){role=r.roles[me];ls('ay_role',role);lastKey=''}if(r.att&&!r.att.includes(me)){ls('ay_my',null);api({a:'join',n:me,r:role})}render(false)}catch(e){}}
  render(true);poll();setInterval(poll,DEMO?900:2500);
 }
 
@@ -1171,7 +1177,7 @@ function ulLine(t){return`<span class="ul">${esc(t.replace(/\[\[|\]\]/g,''))}<sv
 function storyLines(L){let h='',row='';const flush=()=>{if(row){h+=`<div class="hrow">${row}</div>`;row=''}};
  L.forEach((l,i)=>{if(l.startsWith('§T:')){flush();const[a,b]=l.slice(3).split('|');h+=F(i,`<span class="tlab">${esc(a)}</span>${kw(b)}`,'p','tln');return}if(l.startsWith('§C:')){row+=F(i,esc(l.slice(3)),'span','hchip');return}flush();
   if(l.startsWith('§R:'))h+=F(i,esc(l.slice(3)),'p','hred');else if(i===L.length-1)h+=F(i,ulLine(l),'p','last');else h+=F(i,kw(l),'p','')});flush();return h}
-function lobHTML(){return ROLES.map(r=>{const L=att.filter(n=>ROLESOF[n]===r.k);return`<div class="lg"><h3>${r.i} ${r.t} <small style="color:var(--mu)">${ar(L.length)}</small></h3>${L.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`}).join('')}
+function lobHTML(){return ROLES.map(r=>{const L=att.filter(n=>ROLESOF[n]===r.k);return`<div class="lg"><h3>${r.i} ${r.t} <small style="color:var(--mu)">${ar(L.length)}</small></h3>${L.map(n=>`<span class="lc" data-n="${esc(n)}">${esc(n)}</span>`).join('')}</div>`}).join('')}
 function timerHTML(max){return`<div class="timer"><svg width="200" height="200"><circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/><circle id="tc" cx="100" cy="100" r="86" fill="none" stroke="#7A5233" stroke-width="14" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="${540*(1-tLeft/max)}"/></svg><b id="tn">${ar(tLeft)}</b></div>`}
 function qHTML(id){const q=QS[id],A=ALLA[id]||{},n=Object.keys(A).length,tot=Math.max(att.length,n);
  if(q.type==='wall'){return`<div class="sl"><div class="hd"><span class="tg">${q.tag}</span><h2>${esc(q.text)}</h2><span class="tg" style="margin-right:auto;background:var(--nv)" id="nA">${ar(n)} / ${ar(tot)}</span></div><div class="wall" id="wl">${Object.keys(A).map(k=>`<div><b>${esc(k)} · ${roleOf(ROLESOF[k])?roleOf(ROLESOF[k]).t:''}</b>${esc(A[k].v)}</div>`).join('')}</div></div>`}
@@ -1269,7 +1275,9 @@ function Screen(){$('#wrap').classList.remove('hidden');$('#ctl').classList.remo
  if(!DEMO&&!ls('ay_pin')){const p=prompt('رقم المدربة السري');if(p)ls('ay_pin',p)}
  if(DEMO){if(!+ls('ay_i'))ls('ay_local',null);const b=document.createElement('div');b.className='demo';b.textContent='👁️ معاينة: الحاضرات تجريبيات والإجابات تُحاكى تلقائيًا · افتحي الرابط مع #join في نافذة ثانية لتجربة الجوال';document.body.appendChild(b);simJoin()}
  addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'){$('#bPause').click();return}if(['ArrowLeft','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(!ambOK&&FLOW[cur].cover){ambOK=true;playAmb('nature')}if(['ArrowRight','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}});
- $('#stage').onclick=()=>{if(FLOW[cur].lobby)return;next()};$('#bNext').onclick=next;$('#bPrev').onclick=prev;
+ $('#stage').onclick=e=>{if(FLOW[cur].lobby){const c=e.target.closest('.lc');if(c)moveRole(c.dataset.n);return}next()};
+ const fm=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
+ window.moveRole=n=>{const o=document.createElement('div');o.id='mvr';o.innerHTML=`<div class="mvb"><h3>نقل «${esc(n)}» إلى:</h3>${ROLES.map(r=>`<button data-k="${r.k}">${r.i} ${r.t}</button>`).join('')}<button class="x">إلغاء</button></div>`;o.onclick=async ev=>{ev.stopPropagation();const b=ev.target.closest('button');if(!b)return;o.remove();if(b.dataset.k){try{await api({a:'join',n,r:b.dataset.k});ROLESOF[n]=b.dataset.k;const l=$('#lob');if(l)l.innerHTML=lobHTML();fm('تم النقل ✔')}catch(e){fm('تعذّر النقل')}}};document.body.appendChild(o)};$('#bNext').onclick=next;$('#bPrev').onclick=prev;
  $('#bPause').onclick=e=>{if(e)e.stopPropagation();paused=!paused;$('#bPause').textContent=paused?'▶ المؤقت':'⏸ المؤقت'};
  $('#bSnd').onclick=()=>{soundOn=!soundOn;if(!soundOn)stopAmb();$('#bSnd').textContent=soundOn?'🔊':'🔇'};
  $('#bReset').onclick=async()=>{if(!confirm('تصفير الحضور والإجابات والبدء من الغلاف؟'))return;await api({a:'reset'});Object.keys(ALLA).forEach(k=>delete ALLA[k]);att=[];cur=0;step=0;phase='idle';show();if(DEMO)simJoin()};
