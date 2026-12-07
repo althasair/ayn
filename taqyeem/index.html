@@ -240,5 +240,5 @@ async function send(){
  try{const r=await fetch(API+'?'+new URLSearchParams({a:'eval',n:name,r:R.join(','),t1:(draw._t||'').trim()}));const j=await r.json();if(j.ok===false)throw 0;DONE.add(name);done()}
  catch(e){b.disabled=false;b.textContent='أرسلي التقييم';toast('تعذّر الإرسال… حاولي مرة أخرى')}
 }
-const DONE=new Set();app.innerHTML=head+'<div class="ok"><div>🔒</div><h3>أُغلق تقييم الورشة</h3><p style="color:#7A6A52;font-size:16px">شكرًا لكلّ من شاركت برأيها 💚</p></div>';if(0)draw();fetch(API+'?a=evals').then(r=>r.json()).then(j=>{(j.evals||[]).forEach(e=>DONE.add(e.n));if(!name)draw()}).catch(()=>{});
+const DONE=new Set();app.innerHTML=head+'<div class="ok"><div>🔒</div><h3>أُغلق تقييم الورشة</h3><p style="color:#7A6A52;font-size:16px">شكرًا لكلّ من شاركت برأيها 💚</p></div>';if(0)draw();
 </script></body></html>
