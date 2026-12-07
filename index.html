@@ -1064,7 +1064,7 @@ function Phone(root){
 }
 
 /* =================== الشاشة =================== */
-const ALLA={};let ROLESOF={},att=[],cur=+(ls('ay_i')||0),step=0,phase='idle',tLeft=0,tInt=null,paused=false,EVALS=[];
+const ALLA={};let ROLESOF={},att=[],cur=(new URLSearchParams(location.search).get('go')?Math.max(0,+new URLSearchParams(location.search).get('go')-1):+(ls('ay_i')||0)),step=0,phase='idle',tLeft=0,tInt=null,paused=false,EVALS=[];
 const SIDENO=['السؤال مرّ وأنتنّ في جولة متابعة 😄','الصقر ما يغفل… وأنتنّ غفلتن؟ 🦅😏','الجوال في الشنطة؟ 😅 طلّعوه!','نبي نسمع صوتكن… ولو بضغطة 🙈'],ANSFUN=['قرار صقر 🦅… واثقة؟','وصلت! 😏 بنشوف عيون الصقر','تم… الحين ننطر الشاشة 👀','اختيار جريء! 💪','أوكي… المجموعة تعتمد عليج 😄'];
 const QT=45,QT_ROLE=45,QT_SPOT=45,QT_WALL=90;
 function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform=`scale(${s})`}
@@ -1192,7 +1192,7 @@ function spotHTML(){const A=ALLA.spot||{},n=Object.keys(A).length,rev=phase==='r
  return`<div class="sl"><div class="hd"><span class="tg">${SPOT.tag}</span><h2>أيّ هذه الملاحظات… إشارة تستحق المتابعة؟</h2></div><div class="spot"><div class="spg">${SPOT.parts.map((p,i)=>`<div class="sx ${rev?(p.bad?'hit':'dim'):''}"><b>${ar(i+1)}</b><span>${esc(p.t)}</span>${rev?`<em>${ar(hits[i])}</em>`:''}</div>`).join('')}</div><div class="side">${phase==='open'?timerHTML(QT_SPOT):''}<div class="cnt">✅ <b id="nA">${ar(n)}</b> من ${ar(Math.max(att.length,n))}</div></div></div></div>`}
 function rqHTML(eid){const e=EVENTS.find(x=>x.id===eid),A=ALLA[eid]||{},rev=phase==='reveal';
  const RR=ROLES.filter(r=>e.q[r.k]);
- if(rev){const links=RR.map((r,k)=>{const names=att.filter(n=>ROLESOF[n]===r.k),ans=names.filter(n=>A[n]),ok=ans.filter(n=>{const o=e.q[r.k].opts[+A[n].v];return o&&o.ok}).length;
+ if(rev){const RV=RR.filter(r=>att.some(n=>ROLESOF[n]===r.k));const links=(RV.length?RV:RR).map((r,k)=>{const names=att.filter(n=>ROLESOF[n]===r.k),ans=names.filter(n=>A[n]),ok=ans.filter(n=>{const o=e.q[r.k].opts[+A[n].v];return o&&o.ok}).length;
    const col=!ans.length?'#9AA891':ok===ans.length?'#2E9D5B':ok>0?'#C98A2B':'#C0392B';
    return`<div class="cl" style="border-color:${col}"><div class="ct"><span class="no">${ar(k+1)}</span><b>${r.i} ${r.t}</b></div><div class="ca">✅ ${esc(e.q[r.k].opts.find(o=>o.ok).t)}</div><div class="cs" style="background:${col}">${ans.length?`${ar(ok)} من ${ar(ans.length)} أجبن صحيحًا`:'لم تُجب'}</div></div>`}).join('<div class="cj">🔗</div>');
   return`<div class="sl"><div class="hd"><span class="tg">${e.icon} ${e.title}</span><h2>السلسلة: دور كل واحدة… والإجراء الصحيح</h2></div><div class="chx">${links}</div><div class="cleg"><span style="background:#2E9D5B">الحلقة قوية</span><span style="background:#C98A2B">الحلقة تحتاج تقوية</span><span style="background:#C0392B">الحلقة انقطعت</span></div></div>`}
