@@ -218,11 +218,11 @@ const app=document.getElementById('app'),R=QE.map(()=>0);let role='',name='';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=document.getElementById('tt');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
 const head=`<div class="sc">مدرسة الشيماء الثانوية للبنات</div><div class="t">تقييم ورشة<br>«عين تتابع وقيادة تصنع الأثر»</div><div class="p">تقديم: أ. وداد الكربي</div><hr>`;
-function done(){app.innerHTML=head+'<div class="ok"><div>💚</div><h3>وصل تقييمكِ… شكرًا لكِ!</h3></div>'}
+function done(){app.innerHTML=head+'<div class="ok"><div>💚</div><h3>وصل تقييمكِ… شكرًا لكِ!</h3><button class="go" id="again" style="margin-top:22px">👭 تقييم زميلة أخرى</button></div>';app.querySelector('#again').onclick=()=>{role='';name='';R.fill(0);draw._t='';draw();scrollTo(0,0)}}
 function draw(){
  const L=role?(STAFF[role]||[]):[];
  app.innerHTML=head+`<div class="l">١. اختاري مسمّاكِ الوظيفي</div><div class="chips" id="rl">${ROLES.map(r=>`<button data-k="${r.k}" class="${r.k===role?'on':''}">${r.i} ${esc(r.t)}</button>`).join('')}</div>
- ${role?`<div class="l">٢. اختاري اسمكِ</div><div class="chips" id="nl">${L.map(n=>`<button data-n="${esc(n)}" class="${n===name?'on':''}">${esc(n)}</button>`).join('')}</div><input id="nm" placeholder="أو اكتبي اسمكِ هنا" style="margin-top:8px" value="${L.includes(name)?'':esc(name)}">`:''}
+ ${role?`<div class="l">٢. اختاري اسمكِ</div><div class="chips" id="nl">${L.map(n=>DONE.has(n)?`<button disabled style="opacity:.45">${esc(n)} ✓ قيّمت</button>`:`<button data-n="${esc(n)}" class="${n===name?'on':''}">${esc(n)}</button>`).join('')}</div><input id="nm" placeholder="أو اكتبي اسمكِ هنا" style="margin-top:8px" value="${L.includes(name)?'':esc(name)}">`:''}
  <div class="l">٣. قيّمي الورشة</div>${QE.map((q,i)=>`<div style="margin:8px 0 4px;font-size:15px">${q}</div><div class="f" data-i="${i}">${FACES.map((f,k)=>`<button data-v="${k+1}" class="${R[i]===k+1?'on':''}">${f}</button>`).join('')}</div>`).join('')}
  <div class="l">💡 أكثر ما استفدتِه من الورشة</div><textarea id="t1" rows="3"></textarea>
  <button class="go" id="go">أرسلي التقييم</button>`;
@@ -235,10 +235,10 @@ function draw(){
 }
 async function send(){
  if(!role){toast('اختاري مسمّاكِ الوظيفي');return}if(!name){toast('اختاري اسمكِ أو اكتبيه');return}
- if(R.some(v=>!v)){toast('اختاري وجهًا لكل عبارة');return}
+ if(DONE.has(name)){toast('هذه الزميلة قيّمت من قبل 💚');return}if(R.some(v=>!v)){toast('اختاري وجهًا لكل عبارة');return}
  const b=app.querySelector('#go');b.disabled=true;b.textContent='جارٍ الإرسال…';
- try{const r=await fetch(API+'?'+new URLSearchParams({a:'eval',n:name,r:R.join(','),t1:(draw._t||'').trim()}));const j=await r.json();if(j.ok===false)throw 0;localStorage.setItem('ayn_eval','1');done()}
+ try{const r=await fetch(API+'?'+new URLSearchParams({a:'eval',n:name,r:R.join(','),t1:(draw._t||'').trim()}));const j=await r.json();if(j.ok===false)throw 0;DONE.add(name);done()}
  catch(e){b.disabled=false;b.textContent='أرسلي التقييم';toast('تعذّر الإرسال… حاولي مرة أخرى')}
 }
-localStorage.getItem('ayn_eval')?done():draw();
+const DONE=new Set();draw();fetch(API+'?a=evals').then(r=>r.json()).then(j=>{(j.evals||[]).forEach(e=>DONE.add(e.n));if(!name)draw()}).catch(()=>{});
 </script></body></html>
