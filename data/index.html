@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>تنزيل بيانات ورشة عين تتابع</title>
+<style>body{font-family:sans-serif;background:#0F1F16;color:#F6F1E7;text-align:center;padding:30px 16px}button{font-size:22px;padding:16px 26px;border-radius:14px;border:0;background:#C9A04E;color:#1E3B29;margin:14px}p{font-size:18px;line-height:1.7}</style></head><body>
+<h2>بيانات ورشة «عين تتابع وقيادة تصنع الأثر»</h2><p id="s">جارٍ جلب البيانات…</p><button id="b" style="display:none">⬇️ تنزيل الملف</button>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwagL5ckqI5HmFi3dP7G0ikNKTKnws177ecCWodRwytjCrcTrrmfq5C1YE7iVYYMtKYWg/exec';
+(async()=>{try{
+ const g=a=>fetch(API+'?a='+a).then(r=>r.json());
+ const [all,ev,st]=await Promise.all([g('all'),g('evals'),g('state')]);
+ const data={fetched:new Date().toISOString(),all,evals:ev,state:st};
+ const n=Object.keys((st&&st.att)||all.att||{}).length,e=(ev.evals||[]).length;
+ document.getElementById('s').innerHTML=`وصلت البيانات ✅<br>الحضور: ${(all.att||st.att||[]).length??n} · التقييمات: ${e}<br>اضغطي الزر، ثم أرسلي الملف في المحادثة`;
+ const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const u=URL.createObjectURL(blob);
+ const b=document.getElementById('b');b.style.display='inline-block';b.onclick=()=>{const a=document.createElement('a');a.href=u;a.download='بيانات ورشة عين تتابع.json';document.body.appendChild(a);a.click()};
+}catch(e){document.getElementById('s').textContent='تعذّر جلب البيانات… حدّثي الصفحة'}})();
+</script></body></html>
